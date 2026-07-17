@@ -23,9 +23,6 @@
 	$class = array_map(
 		fn($c) => preg_replace('/\s/', '', $c), $class
 	);
-	$posthogProjectToken = getenv('POSTHOG_PROJECT_TOKEN');
-	$posthogHost = getenv('POSTHOG_HOST');
-	$posthogDistinctId = FreshRSS_Auth::hasAccess() ? Minz_User::name() : null;
 ?>
 <!DOCTYPE html>
 <html lang="<?= FreshRSS_Context::userConf()->language ?>"<?= $dir ?> xml:lang="<?= FreshRSS_Context::userConf()->language ?>" class="<?= implode(' ', $class) ?>">
@@ -34,12 +31,12 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 		<?= FreshRSS_View::metaThemeColor() ?>
 		<?= FreshRSS_View::headStyle() ?>
+<?php if (defined('POSTHOG_PROJECT_TOKEN') && defined('POSTHOG_HOST')) { ?>
+		<link rel="preconnect" href="<?= htmlspecialchars(POSTHOG_HOST, ENT_COMPAT, 'UTF-8') ?>" />
+<?php } ?>
 		<script id="jsonVars" type="application/json">
 <?php $this->renderHelper('javascript_vars'); ?>
 		</script>
-<?php if (is_string($posthogProjectToken) && $posthogProjectToken !== '' && is_string($posthogHost) && $posthogHost !== '') { ?>
-		<script src="<?= Minz_Url::display('/scripts/posthog.js?' . @filemtime(PUBLIC_PATH . '/scripts/posthog.js')) ?>" data-posthog-token="<?= htmlspecialchars($posthogProjectToken, ENT_QUOTES, 'UTF-8') ?>" data-posthog-host="<?= htmlspecialchars($posthogHost, ENT_QUOTES, 'UTF-8') ?>"<?php if (is_string($posthogDistinctId) && $posthogDistinctId !== '') { ?> data-posthog-distinct-id="<?= htmlspecialchars($posthogDistinctId, ENT_QUOTES, 'UTF-8') ?>"<?php } ?>></script>
-<?php } ?>
 		<?= FreshRSS_View::headScript() ?>
 		<link rel="manifest" href="<?= Minz_Url::display('/themes/manifest.json') ?>" />
 		<link rel="icon" id="favicon" type="image/svg+xml" href="<?= Minz_Url::display('/themes/icons/favicon.svg') ?>" />

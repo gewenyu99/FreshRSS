@@ -50,6 +50,14 @@ defined('FRESHRSS_USERAGENT') or define('FRESHRSS_USERAGENT', 'FreshRSS/' . FRES
 defined('PHP_COMPRESSION') or define('PHP_COMPRESSION', false);
 
 defined('COPY_LOG_TO_SYSLOG') or define('COPY_LOG_TO_SYSLOG', filter_var(getenv('COPY_LOG_TO_SYSLOG'), FILTER_VALIDATE_BOOLEAN));
+$posthogProjectToken = getenv('POSTHOG_PROJECT_TOKEN');
+if (is_string($posthogProjectToken) && $posthogProjectToken !== '') {
+	defined('POSTHOG_PROJECT_TOKEN') or define('POSTHOG_PROJECT_TOKEN', $posthogProjectToken);
+}
+$posthogHost = getenv('POSTHOG_HOST');
+if (is_string($posthogHost) && $posthogHost !== '') {
+	defined('POSTHOG_HOST') or define('POSTHOG_HOST', $posthogHost);
+}
 // For cases when syslog is not available
 defined('COPY_SYSLOG_TO_STDERR') or define('COPY_SYSLOG_TO_STDERR', filter_var(getenv('COPY_SYSLOG_TO_STDERR'), FILTER_VALIDATE_BOOLEAN));
 

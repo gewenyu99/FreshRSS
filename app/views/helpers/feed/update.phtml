@@ -59,7 +59,7 @@
 		}
 	}
 	?>
-	<form method="post" action="<?= $url ?>" autocomplete="off" enctype="multipart/form-data" data-auto-leave-validation="1" data-posthog-event="feed_updated">
+	<form method="post" action="<?= $url ?>" autocomplete="off" enctype="multipart/form-data" data-auto-leave-validation="1">
 		<input type="hidden" name="_csrf" value="<?= FreshRSS_Auth::csrfToken() ?>" />
 		<fieldset>
 			<legend><?= _t('sub.feed.information') ?></legend>
@@ -280,7 +280,7 @@
 						$url = _url('feed', 'delete', 'id', $this->feed->id(), 'from', $from);
 					}
 					?>
-					<button type="submit" class="btn btn-attention confirm" data-posthog-event="feed_deleted"
+					<button type="submit" class="btn btn-attention confirm"
 						data-str-confirm="<?= _t('gen.js.confirm_action_feed_cat') ?>"
 						formaction="<?= $url ?>"
 						formmethod="post"><?= _t('gen.action.remove') ?></button>

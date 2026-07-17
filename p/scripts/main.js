@@ -32,6 +32,12 @@ function xmlHttpRequestJson(req) {
 	}
 	return json;
 }
+
+function capturePostHogEvent(event, properties) {
+	if (window.posthog) {
+		window.posthog.capture(event, properties);
+	}
+}
 // </Utils>
 
 // <Global context>
@@ -289,6 +295,9 @@ async function send_mark_read_queue(queue, asRead, callback) {
 			incUnreadsFeed(div, feed_id, inc);
 		}
 		delete pending_entries['flux_' + queue[i]];
+		capturePostHogEvent('entry_read_state_changed', {
+			is_read: !div.classList.contains('not_read'),
+		});
 		// Let extensions know an entry finished being marked as read/unread
 		document.dispatchEvent(new CustomEvent('freshrss:entryStateChange', {
 			detail: {
@@ -438,6 +447,9 @@ function mark_favorite(div) {
 		}
 
 		delete pending_entries[div.id];
+		capturePostHogEvent('entry_favorite_state_changed', {
+			is_favorite: div.classList.contains('favorite'),
+		});
 	};
 	req.setRequestHeader('Content-Type', 'application/json; charset=utf-8');
 	req.send(JSON.stringify({
@@ -554,6 +566,7 @@ function toggleContent(new_active, old_active, skipping) {
 			mark_read(new_active, true, true);
 		}
 		new_active.dispatchEvent(freshrssOpenArticleEvent);
+		capturePostHogEvent('article_opened');
 	}
 	onScroll();
 }
@@ -1402,8 +1415,15 @@ function init_stream(stream) {
 			return show_share_menu(el);
 		}
 
+		el = ev.target.closest('.item.share > a[data-type]:not([data-type="email-webmail-firefox-fix"])');
+		if (el) {
+			capturePostHogEvent('article_shared', { share_type: el.dataset.type });
+			return true;
+		}
+
 		el = ev.target.closest('.item.share > button[data-type="print"]');
 		if (el) {	// Print
+			capturePostHogEvent('article_print_requested');
 			const html = document.documentElement;
 			const head = document.head.cloneNode(true);
 			head.querySelectorAll('script').forEach(js => js.remove());
@@ -1486,6 +1506,7 @@ function init_stream(stream) {
 				navigator.clipboard.writeText(el.dataset.url)
 					.then(() => {
 						toggleClass(el, 'ok');
+						capturePostHogEvent('article_link_copied');
 					})
 					.catch(e => {
 						console.log(e);
@@ -1499,6 +1520,7 @@ function init_stream(stream) {
 				inputElement.select();
 				if (document.execCommand && document.execCommand('copy')) {
 					toggleClass(el, 'ok');
+					capturePostHogEvent('article_link_copied');
 				} else {
 					console.log('document.execCommand("copy") failed');
 					toggleClass(el, 'error');
@@ -1515,18 +1537,21 @@ function init_stream(stream) {
 				url: el.dataset.url,
 				title: decodeURI(el.dataset.title),
 			};
+			capturePostHogEvent('article_native_share_requested');
 			navigator.share(shareData);
 			return false;
 		}
 
 		el = ev.target.closest('.item.share > a[data-type="email-webmail-firefox-fix"]');
 		if (el) {
+			capturePostHogEvent('article_shared', { share_type: 'email' });
 			window.open(el.href);
 			return false;
 		}
 
 		el = ev.target.closest('.item.share > a[href="POST"]');
 		if (el) {	// Share by POST
+			capturePostHogEvent('article_shared', { share_type: 'post' });
 			const f = el.parentElement.querySelector('form');
 			f.disabled = false;
 			f.submit();
@@ -1628,6 +1653,10 @@ function init_stream(stream) {
 					if (entry.classList.contains('not_read')) {
 						incUnreadsTag('t_' + tagId, isChecked ? 1 : -1);
 					}
+					capturePostHogEvent('entry_label_changed', {
+						action: isChecked ? 'added' : 'removed',
+						is_new_label: tagId == 0,
+					});
 				};
 				req.onloadend = function (e) {
 					checkboxTag.disabled = false;
@@ -1917,6 +1946,9 @@ function init_actualize() {
 			return false;
 		}
 		context.ajax_loading = true;
+		if (!auto) {
+			capturePostHogEvent('feed_refresh_started');
+		}
 
 		const req = new XMLHttpRequest();
 		req.open('POST', './?c=javascript&a=actualize', true);
@@ -2269,6 +2301,7 @@ function init_load_more(box) {
 	url_load_more = next_button.getAttribute('formaction');
 
 	next_button.onclick = function (e) {
+		capturePostHogEvent('entries_load_more_requested');
 		load_more_posts();
 		return false;
 	};
@@ -2389,6 +2422,11 @@ function init_normal() {
 	enforce_referrer_allowlist(stream);
 	init_actualize();
 	faviconNbUnread();
+	document.addEventListener('click', event => {
+		if (event.target.closest('#bigMarkAsRead, #nav_menu_read_all .read_all')) {
+			capturePostHogEvent('entries_mark_all_read_requested');
+		}
+	});
 
 	// Keep exact sidebar scroll state for specific navigations
 	const sidebar = document.querySelector('ul#sidebar');

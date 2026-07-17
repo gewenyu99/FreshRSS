@@ -5,6 +5,7 @@ $mark = FreshRSS_Context::userConf()->mark_when;
 $s = FreshRSS_Context::userConf()->shortcuts;
 $extData = Minz_ExtensionManager::callHook(Minz_HookType::JsVars, []);
 $canView = FreshRSS_Auth::hasAccess() || FreshRSS_Context::systemConf()->allow_anonymous;
+$posthogEmail = FreshRSS_Auth::hasAccess() ? FreshRSS_Context::userConf()->mail_login : '';
 echo json_encode([
 	'context' => [
 		'anonymous' => !FreshRSS_Auth::hasAccess(),
@@ -71,6 +72,10 @@ echo json_encode([
 		'rss_view' => $s['rss_view'] ?? '',
 		'toggle_media' => $s['toggle_media'] ?? '',
 		'toggle_aside' => $s['toggle_aside'] ?? '',
+	],
+	'posthog' => [
+		'distinct_id' => $posthogEmail,
+		'email' => $posthogEmail,
 	],
 	'urls' => [
 		'index' => _url('index', 'index'),
