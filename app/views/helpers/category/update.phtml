@@ -27,7 +27,7 @@
 		}
 	?>
 
-	<form method="post" action="<?= _url('category', 'update', 'id', $this->category->id(), 'from', $from, ...$slider) ?>" autocomplete="off" data-auto-leave-validation="1">
+	<form method="post" action="<?= _url('category', 'update', 'id', $this->category->id(), 'from', $from, ...$slider) ?>" autocomplete="off" data-auto-leave-validation="1" data-posthog-event="category_updated">
 		<input type="hidden" name="_csrf" value="<?= FreshRSS_Auth::csrfToken() ?>" />
 		<fieldset>
 			<legend><?= _t('sub.category.information') ?></legend>
@@ -324,7 +324,7 @@
 						formmethod="post"><?= _t('gen.action.delete_all_feeds') ?></button>
 
 					<?php if (!$this->category->isDefault()): ?>
-					<button type="submit" class="btn btn-attention confirm"
+					<button type="submit" class="btn btn-attention confirm" data-posthog-event="category_deleted"
 						data-str-confirm="<?= _t('gen.js.confirm_action_feed_cat') ?>"
 						formaction="<?= _url('category', 'delete', 'id', $this->category->id()) ?>"
 						formmethod="post"><?= _t('gen.action.remove') ?></button>

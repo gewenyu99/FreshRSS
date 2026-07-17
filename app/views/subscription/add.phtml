@@ -6,7 +6,7 @@
 <main class="post drop-section" data-auto-leave-validation="1">
 	<h1><?= _t('sub.menu.add') ?></h1>
 	<h2><?= _t('sub.title.add_feed') ?></h2>
-	<form id="add_rss" method="post" action="<?= _url('feed', 'add') ?>" autocomplete="off">
+	<form id="add_rss" method="post" action="<?= _url('feed', 'add') ?>" autocomplete="off" data-posthog-event="feed_added">
 
 		<input type="hidden" name="_csrf" value="<?= FreshRSS_Auth::csrfToken() ?>" />
 
@@ -366,7 +366,7 @@
 	</form>
 
 	<h2><?= _t('sub.title.add_category') ?></h2>
-	<form action="<?= _url('category', 'create') ?>" method="post">
+	<form action="<?= _url('category', 'create') ?>" method="post" data-posthog-event="category_created">
 		<input type="hidden" name="_csrf" value="<?= FreshRSS_Auth::csrfToken() ?>" />
 		<div class="form-group">
 			<label class="group-name" for="new-category"><?= _t('sub.category') ?></label>
@@ -386,7 +386,7 @@
 		<?= _t('sub.title.add_dynamic_opml') ?>
 		<?= _i('opml-dyn') ?>
 	</h2>
-	<form action="<?= _url('category', 'create') ?>" method="post">
+	<form action="<?= _url('category', 'create') ?>" method="post" data-posthog-event="dynamic_opml_category_created">
 		<input type="hidden" name="_csrf" value="<?= FreshRSS_Auth::csrfToken() ?>" />
 		<div class="form-group">
 			<label class="group-name" for="new-category"><?= _t('sub.title.add_opml_category') ?></label>
