@@ -307,6 +307,9 @@ async function send_mark_read_queue(queue, asRead, callback) {
 	}
 	toggle_bigMarkAsRead_button();
 	onScroll();
+	if (window.posthog) {
+		window.posthog.capture('article_marked_as_read', { count: queue.length, as_read: asRead });
+	}
 	if (callback) {
 		callback();
 	}
@@ -421,6 +424,9 @@ function mark_favorite(div) {
 		}
 		div.querySelectorAll('a.bookmark').forEach(function (a) { a.href = json.url; });
 		div.querySelectorAll('a.bookmark > .icon').forEach(function (img) { img.outerHTML = json.icon; });
+		if (window.posthog) {
+			window.posthog.capture('article_bookmarked', { bookmarked: div.classList.contains('favorite') });
+		}
 
 		const favourites = document.querySelector('#aside_feed .favorites .title');
 		if (favourites) {
@@ -554,6 +560,9 @@ function toggleContent(new_active, old_active, skipping) {
 			mark_read(new_active, true, true);
 		}
 		new_active.dispatchEvent(freshrssOpenArticleEvent);
+		if (window.posthog) {
+			window.posthog.capture('article_opened');
+		}
 	}
 	onScroll();
 }
@@ -1356,9 +1365,9 @@ function init_shortcuts() {
 		)) { location.hash = 'close'; ev.preventDefault(); return; }
 		if (k === s.help) { window.open(context.urls.help); ev.preventDefault(); return; }
 		if (k === s.focus_search) { document.getElementById('search').focus(); ev.preventDefault(); return; }
-		if (k === s.normal_view) { delayedClick(document.querySelector('#nav_menu_views .view-normal')); ev.preventDefault(); return; }
-		if (k === s.reading_view) { delayedClick(document.querySelector('#nav_menu_views .view-reader')); ev.preventDefault(); return; }
-		if (k === s.global_view) { delayedClick(document.querySelector('#nav_menu_views .view-global')); ev.preventDefault(); return; }
+		if (k === s.normal_view) { if (window.posthog) { window.posthog.capture('view_changed', { view: 'normal' }); } delayedClick(document.querySelector('#nav_menu_views .view-normal')); ev.preventDefault(); return; }
+		if (k === s.reading_view) { if (window.posthog) { window.posthog.capture('view_changed', { view: 'reader' }); } delayedClick(document.querySelector('#nav_menu_views .view-reader')); ev.preventDefault(); return; }
+		if (k === s.global_view) { if (window.posthog) { window.posthog.capture('view_changed', { view: 'global' }); } delayedClick(document.querySelector('#nav_menu_views .view-global')); ev.preventDefault(); return; }
 		if (k === s.toggle_media) { toggle_media(); ev.preventDefault(); }
 		if (k === s.toggle_aside) { toggle_aside_click(); ev.preventDefault(); }
 	});
@@ -1482,6 +1491,9 @@ function init_stream(stream) {
 
 		el = ev.target.closest('.item.share > button[data-type="clipboard"]');
 		if (el) { // Clipboard
+			if (window.posthog) {
+				window.posthog.capture('article_shared', { method: 'clipboard' });
+			}
 			if (navigator.clipboard) {
 				navigator.clipboard.writeText(el.dataset.url)
 					.then(() => {
@@ -1511,6 +1523,9 @@ function init_stream(stream) {
 
 		el = ev.target.closest('.item.share > button[data-type="web-sharing-api"]');
 		if (el && navigator.share) {	// https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share
+			if (window.posthog) {
+				window.posthog.capture('article_shared', { method: 'web_share_api' });
+			}
 			const shareData = {
 				url: el.dataset.url,
 				title: decodeURI(el.dataset.title),
@@ -1631,6 +1646,9 @@ function init_stream(stream) {
 				};
 				req.onloadend = function (e) {
 					checkboxTag.disabled = false;
+					if (window.posthog) {
+						window.posthog.capture('article_labeled', { applied: isChecked });
+					}
 					if (tagId == 0) {
 						// new tag is added
 						forceReloadLabelsList = true;
@@ -1951,6 +1969,9 @@ function init_actualize() {
 					actualize.click();
 				});
 			} else {
+				if (window.posthog) {
+					window.posthog.capture('feeds_refreshed', { feed_count: json.feeds ? json.feeds.length : 0 });
+				}
 				refreshFeeds(json);
 			}
 		};
@@ -2248,6 +2269,9 @@ function load_more_posts() {
 			div_load_more.classList.remove('loading');
 		}
 
+		if (window.posthog) {
+			window.posthog.capture('more_articles_loaded');
+		}
 		load_more = false;
 	};
 	req.send();

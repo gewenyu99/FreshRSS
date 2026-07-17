@@ -8,6 +8,7 @@ $canView = FreshRSS_Auth::hasAccess() || FreshRSS_Context::systemConf()->allow_a
 echo json_encode([
 	'context' => [
 		'anonymous' => !FreshRSS_Auth::hasAccess(),
+		'username' => FreshRSS_Auth::hasAccess() ? (Minz_User::name() ?? '') : null,
 		'admin' => FreshRSS_Auth::hasAccess('admin'),
 		'suppress_csp_warning' => FreshRSS_Context::systemConf()->suppress_csp_warning,
 		'auto_remove_article' => !!FreshRSS_Context::isAutoRemoveAvailable(),
