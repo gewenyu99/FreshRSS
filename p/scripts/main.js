@@ -32,6 +32,12 @@ function xmlHttpRequestJson(req) {
 	}
 	return json;
 }
+
+function capturePostHog(event, properties) {
+	if (window.posthog) {
+		window.posthog.capture(event, properties);
+	}
+}
 // </Utils>
 
 // <Global context>
@@ -305,6 +311,10 @@ async function send_mark_read_queue(queue, asRead, callback) {
 			incUnreadsTag(tagId, (asRead ? -1 : 1) * json.tags[tagId].length);
 		}
 	}
+	capturePostHog('entry_read_status_changed', {
+		entry_count: queue.length,
+		is_read: asRead,
+	});
 	toggle_bigMarkAsRead_button();
 	onScroll();
 	if (callback) {
@@ -437,6 +447,9 @@ function mark_favorite(div) {
 			}
 		}
 
+		capturePostHog('entry_favorite_status_changed', {
+			is_favorite: div.classList.contains('favorite'),
+		});
 		delete pending_entries[div.id];
 	};
 	req.setRequestHeader('Content-Type', 'application/json; charset=utf-8');
@@ -553,6 +566,9 @@ function toggleContent(new_active, old_active, skipping) {
 		if (context.auto_mark_article) {
 			mark_read(new_active, true, true);
 		}
+		capturePostHog('article_opened', {
+			view_mode: context.current_view,
+		});
 		new_active.dispatchEvent(freshrssOpenArticleEvent);
 	}
 	onScroll();
@@ -1336,6 +1352,7 @@ function init_shortcuts() {
 
 			const link_go_website = document.querySelector('.flux.current a.go_website');
 			if (link_go_website) {
+				capturePostHog('article_link_opened', { source: 'keyboard_shortcut' });
 				window.open(link_go_website.href, '_blank', 'noopener');
 				ev.preventDefault();
 			}
@@ -1404,6 +1421,7 @@ function init_stream(stream) {
 
 		el = ev.target.closest('.item.share > button[data-type="print"]');
 		if (el) {	// Print
+			capturePostHog('article_printed');
 			const html = document.documentElement;
 			const head = document.head.cloneNode(true);
 			head.querySelectorAll('script').forEach(js => js.remove());
@@ -1485,6 +1503,7 @@ function init_stream(stream) {
 			if (navigator.clipboard) {
 				navigator.clipboard.writeText(el.dataset.url)
 					.then(() => {
+						capturePostHog('article_copied_to_clipboard');
 						toggleClass(el, 'ok');
 					})
 					.catch(e => {
@@ -1498,6 +1517,7 @@ function init_stream(stream) {
 				document.body.appendChild(inputElement);
 				inputElement.select();
 				if (document.execCommand && document.execCommand('copy')) {
+					capturePostHog('article_copied_to_clipboard');
 					toggleClass(el, 'ok');
 				} else {
 					console.log('document.execCommand("copy") failed');
@@ -1515,7 +1535,9 @@ function init_stream(stream) {
 				url: el.dataset.url,
 				title: decodeURI(el.dataset.title),
 			};
-			navigator.share(shareData);
+			navigator.share(shareData).then(() => {
+				capturePostHog('article_shared', { method: 'web_share_api' });
+			}).catch(() => {});
 			return false;
 		}
 
@@ -1545,6 +1567,7 @@ function init_stream(stream) {
 			const old_active = document.querySelector('.flux.current');
 			const new_active = el.parentNode;
 			if (ev.target.tagName.toUpperCase() === 'A') {	// Leave real links alone (but does not catch img in a link)
+				capturePostHog('article_link_opened', { source: 'article_content' });
 				if (context.auto_mark_article) {
 					mark_read(new_active, true, false);
 				}
@@ -1628,6 +1651,10 @@ function init_stream(stream) {
 					if (entry.classList.contains('not_read')) {
 						incUnreadsTag('t_' + tagId, isChecked ? 1 : -1);
 					}
+					capturePostHog('article_tags_updated', {
+						action: isChecked ? 'added' : 'removed',
+						is_new_tag: tagId == 0,
+					});
 				};
 				req.onloadend = function (e) {
 					checkboxTag.disabled = false;

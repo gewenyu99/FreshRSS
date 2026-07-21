@@ -23,7 +23,8 @@
 				</li>
 				<li class="item">
 					<button class="as-link signout" form="post-csrf" formaction="<?=
-						FreshRSS_auth_Controller::getLogoutUrl() ?>"><?= _t('gen.auth.logout'); ?><?= _i('logout') ?></button>
+						FreshRSS_auth_Controller::getLogoutUrl() ?>" onclick="if (window.posthog) window.posthog.reset()"><?=
+						_t('gen.auth.logout'); ?><?= _i('logout') ?></button>
 				</li>
 			</ul>
 		</li>

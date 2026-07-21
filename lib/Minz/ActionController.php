@@ -106,6 +106,20 @@ abstract class Minz_ActionController {
 		foreach (Minz_ExtensionManager::listExtensions(true) as $extension) {
 			$extension->amendCsp($this->csp_policies);
 		}
+		$posthogHost = getenv('POSTHOG_HOST');
+		if ($posthogHost) {
+			$posthogSources = [
+				'connect-src' => $posthogHost,
+				'script-src' => str_replace('.i.posthog.com', '-assets.i.posthog.com', $posthogHost),
+			];
+			foreach ($posthogSources as $directive => $source) {
+				if (isset($this->csp_policies[$directive])) {
+					$this->csp_policies[$directive] .= ' ' . $source;
+				} else {
+					$this->csp_policies['default-src'] .= ' ' . $source;
+				}
+			}
+		}
 		foreach ($this->csp_policies as $directive => $sources) {
 			$policies[] = $directive . ' ' . $sources;
 		}
