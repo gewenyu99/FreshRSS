@@ -145,10 +145,17 @@ class FreshRSS extends Minz_FrontController {
 		if (!in_array(Minz_Request::controllerName(), ['index', ''], true)) {
 			FreshRSS_View::prependScript(Minz_Url::display('/scripts/extra.js?' . @filemtime(PUBLIC_PATH . '/scripts/extra.js')));
 		}
-		FreshRSS_View::prependScript(Minz_Url::display('/scripts/main.js?' . @filemtime(PUBLIC_PATH . '/scripts/main.js')));
-		if (defined('POSTHOG_PROJECT_TOKEN') && defined('POSTHOG_HOST')) {
-			FreshRSS_View::prependScript(Minz_Url::display('/scripts/posthog.js.php'));
+		$posthogToken = getenv('POSTHOG_PROJECT_TOKEN');
+		$posthogHost = getenv('POSTHOG_HOST');
+		$posthogDistinctId = FreshRSS_Auth::hasAccess() ? Minz_User::name() : null;
+		if ($posthogToken && $posthogHost) {
+			$posthogUrl = '/scripts/posthog.js?token=' . rawurlencode($posthogToken) . '&host=' . rawurlencode($posthogHost);
+			if ($posthogDistinctId !== null) {
+				$posthogUrl .= '&distinct_id=' . rawurlencode($posthogDistinctId);
+			}
+			FreshRSS_View::prependScript(Minz_Url::display($posthogUrl . '&' . @filemtime(PUBLIC_PATH . '/scripts/posthog.js')));
 		}
+		FreshRSS_View::prependScript(Minz_Url::display('/scripts/main.js?' . @filemtime(PUBLIC_PATH . '/scripts/main.js')));
 	}
 
 	public static function preLayout(): void {

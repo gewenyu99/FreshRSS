@@ -24,6 +24,9 @@ const init_integration = function () {
 		newShare = newShare.replace(/##method##/g, shareType.getAttribute('data-method'));
 		newShare = newShare.replace(/##field##/g, shareType.getAttribute('data-field'));
 		event.target.closest('fieldset').insertAdjacentHTML('beforebegin', newShare);
+		if (window.posthog) {
+			window.posthog.capture('share_integration_added');
+		}
 		shares++;
 	});
 
@@ -43,6 +46,9 @@ const init_integration = function () {
 			return;
 		}
 		share.remove();
+		if (window.posthog) {
+			window.posthog.capture('share_integration_removed');
+		}
 		form.submit();
 	});
 };
