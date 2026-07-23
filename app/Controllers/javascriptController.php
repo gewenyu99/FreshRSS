@@ -18,6 +18,11 @@ class FreshRSS_javascript_Controller extends FreshRSS_ActionController {
 		$this->view->_layout(null);
 	}
 
+	public function posthogAction(): void {
+		header('Content-Type: application/javascript; charset=UTF-8');
+		readfile(FRESHRSS_PATH . '/node_modules/posthog-js/dist/array.full.js');
+	}
+
 	public function actualizeAction(): void {
 		if (!FreshRSS_Auth::hasAccess() && !(
 			FreshRSS_Context::systemConf()->allow_anonymous

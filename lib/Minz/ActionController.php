@@ -106,6 +106,10 @@ abstract class Minz_ActionController {
 		foreach (Minz_ExtensionManager::listExtensions(true) as $extension) {
 			$extension->amendCsp($this->csp_policies);
 		}
+		$posthogHost = getenv('VITE_PUBLIC_POSTHOG_HOST');
+		if ($posthogHost !== false && filter_var($posthogHost, FILTER_VALIDATE_URL) !== false) {
+			$this->csp_policies['connect-src'] = ($this->csp_policies['connect-src'] ?? "'self'") . ' ' . $posthogHost;
+		}
 		foreach ($this->csp_policies as $directive => $sources) {
 			$policies[] = $directive . ' ' . $sources;
 		}
