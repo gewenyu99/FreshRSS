@@ -145,7 +145,9 @@ class FreshRSS extends Minz_FrontController {
 		if (!in_array(Minz_Request::controllerName(), ['index', ''], true)) {
 			FreshRSS_View::prependScript(Minz_Url::display('/scripts/extra.js?' . @filemtime(PUBLIC_PATH . '/scripts/extra.js')));
 		}
-		FreshRSS_View::prependScript(Minz_Url::display('/scripts/main.js?' . @filemtime(PUBLIC_PATH . '/scripts/main.js')));
+		FreshRSS_View::prependScript(Minz_Url::display('/scripts/main.js?' . @filemtime(PUBLIC_PATH . '/scripts/main.js')), defer: true, async: false);
+		FreshRSS_View::prependScript(Minz_Url::display('/scripts/posthog.js?' . @filemtime(PUBLIC_PATH . '/scripts/posthog.js')), defer: true, async: false);
+		FreshRSS_View::prependScript(Minz_Url::display(['c' => 'javascript', 'a' => 'posthog'], 'php'), defer: true, async: false);
 	}
 
 	public static function preLayout(): void {

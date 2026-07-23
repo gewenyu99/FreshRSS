@@ -135,6 +135,7 @@ function init_draggable() {
 							disabledElement[0].remove();
 						}
 						dnd_successful = true;
+						window.capturePosthog?.('feed_moved');
 						ul_dropzone.closest('ul').classList.add('drag-drop');
 					}
 				};

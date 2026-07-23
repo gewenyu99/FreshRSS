@@ -289,6 +289,9 @@ async function send_mark_read_queue(queue, asRead, callback) {
 			incUnreadsFeed(div, feed_id, inc);
 		}
 		delete pending_entries['flux_' + queue[i]];
+		if (asRead) {
+			window.capturePosthog?.('article_marked_read');
+		}
 		// Let extensions know an entry finished being marked as read/unread
 		document.dispatchEvent(new CustomEvent('freshrss:entryStateChange', {
 			detail: {
@@ -419,6 +422,7 @@ function mark_favorite(div) {
 			div.classList.add('favorite');
 			inc++;
 		}
+		window.capturePosthog?.('article_favorite_updated', { is_favorite: inc > 0 });
 		div.querySelectorAll('a.bookmark').forEach(function (a) { a.href = json.url; });
 		div.querySelectorAll('a.bookmark > .icon').forEach(function (img) { img.outerHTML = json.icon; });
 
@@ -550,6 +554,7 @@ function toggleContent(new_active, old_active, skipping) {
 	}
 
 	if (new_active.classList.contains('active') && !skipping) {
+		window.capturePosthog?.('article_opened');
 		if (context.auto_mark_article) {
 			mark_read(new_active, true, true);
 		}
@@ -1404,6 +1409,7 @@ function init_stream(stream) {
 
 		el = ev.target.closest('.item.share > button[data-type="print"]');
 		if (el) {	// Print
+			window.capturePosthog?.('article_shared', { share_method: 'print' });
 			const html = document.documentElement;
 			const head = document.head.cloneNode(true);
 			head.querySelectorAll('script').forEach(js => js.remove());
@@ -1482,6 +1488,7 @@ function init_stream(stream) {
 
 		el = ev.target.closest('.item.share > button[data-type="clipboard"]');
 		if (el) { // Clipboard
+			window.capturePosthog?.('article_shared', { share_method: 'clipboard' });
 			if (navigator.clipboard) {
 				navigator.clipboard.writeText(el.dataset.url)
 					.then(() => {
@@ -1511,6 +1518,7 @@ function init_stream(stream) {
 
 		el = ev.target.closest('.item.share > button[data-type="web-sharing-api"]');
 		if (el && navigator.share) {	// https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share
+			window.capturePosthog?.('article_shared', { share_method: 'web_share' });
 			const shareData = {
 				url: el.dataset.url,
 				title: decodeURI(el.dataset.title),
@@ -1521,12 +1529,14 @@ function init_stream(stream) {
 
 		el = ev.target.closest('.item.share > a[data-type="email-webmail-firefox-fix"]');
 		if (el) {
+			window.capturePosthog?.('article_shared', { share_method: 'email' });
 			window.open(el.href);
 			return false;
 		}
 
 		el = ev.target.closest('.item.share > a[href="POST"]');
 		if (el) {	// Share by POST
+			window.capturePosthog?.('article_shared', { share_method: 'post' });
 			const f = el.parentElement.querySelector('form');
 			f.disabled = false;
 			f.submit();
@@ -1628,6 +1638,7 @@ function init_stream(stream) {
 					if (entry.classList.contains('not_read')) {
 						incUnreadsTag('t_' + tagId, isChecked ? 1 : -1);
 					}
+					window.capturePosthog?.('article_tag_updated', { is_tagged: isChecked });
 				};
 				req.onloadend = function (e) {
 					checkboxTag.disabled = false;
@@ -1917,6 +1928,9 @@ function init_actualize() {
 			return false;
 		}
 		context.ajax_loading = true;
+		if (!auto) {
+			window.capturePosthog?.('feed_refresh_started');
+		}
 
 		const req = new XMLHttpRequest();
 		req.open('POST', './?c=javascript&a=actualize', true);

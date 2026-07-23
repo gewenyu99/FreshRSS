@@ -6,6 +6,16 @@ $s = FreshRSS_Context::userConf()->shortcuts;
 $extData = Minz_ExtensionManager::callHook(Minz_HookType::JsVars, []);
 $canView = FreshRSS_Auth::hasAccess() || FreshRSS_Context::systemConf()->allow_anonymous;
 echo json_encode([
+	'posthog' => [
+		'key' => getenv('VITE_PUBLIC_POSTHOG_KEY') ?: '',
+		'host' => getenv('VITE_PUBLIC_POSTHOG_HOST') ?: '',
+		'user' => FreshRSS_Auth::hasAccess() ? [
+			'id' => Minz_User::name(),
+			'email' => FreshRSS_Context::userConf()->mail_login,
+			'is_admin' => FreshRSS_Auth::hasAccess('admin'),
+		] : null,
+		'logout_url' => FreshRSS_auth_Controller::getLogoutUrl(),
+	],
 	'context' => [
 		'anonymous' => !FreshRSS_Auth::hasAccess(),
 		'admin' => FreshRSS_Auth::hasAccess('admin'),
